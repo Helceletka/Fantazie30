@@ -10,7 +10,7 @@ Interaktivní webová hra vytvořená pro oslavu 30. výročí pobočky Fantázi
 
 ## 🔐 Administrace hry
 - Testovací funkce a generátor QR kódů pro laser jsou chráněny heslem `Fantoska30@`.
-- Běžní hráči nemohou odemykat stanoviště na dálku z mapy (musí navštívit fyzické místo ve Slatině).
+- Do 15. 12. 2026 (včetně) jsou všechna stanoviště volně k otevření z mapy i ze seznamu, bez skenování QR kódu (konstanta `GAME_END` v `index.html`). Odměnu lze vyzvednout do 15. 12. 2026.
 
 ## ☁️ Synchronizace
 - Propojeno s Google Tabulkou přes Google Apps Script (`google_apps_script.js`).
