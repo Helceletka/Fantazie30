@@ -246,6 +246,17 @@
         </button>
       </div>
 
+      <!-- INFO: PRODLOUŽENÍ HRY DO 15. 12. -->
+      <div id="game-extension-banner" class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 text-xs text-amber-900 shadow-xs space-y-1">
+        <p class="font-bold text-sm flex items-center gap-1.5 font-heading">
+          <i class="fa-solid fa-gift text-brand-red"></i> Hra je prodloužena do 15. 12. 2026!
+        </p>
+        <p id="game-extension-text">
+          Všechna stanoviště na mapě i v seznamu teď můžete otevřít rovnou kliknutím, bez skenování QR kódu.
+          Pro odměnu si můžete přijít na pobočku Fantázie (Tilhonova 49) <b>do 15. prosince</b> (pondělí – čtvrtek od 9:00 do 18:00 hod.).
+        </p>
+      </div>
+
       <div class="h-[360px] w-full rounded-2xl overflow-hidden shadow-sm border-2 border-brand-green/30 relative">
         <div id="map"></div>
       </div>
@@ -422,7 +433,7 @@
           <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
             <li>Zastavte se na <b>pobočce Fantázie</b> (SVČ Helceletka, Tilhonova 49, Brno - Slatina).</li>
             <li>Ukažte personálu tento displej s výherním kódem nebo nadiktujte jméno týmu a heslo.</li>
-            <li>Odměnu je možné vyzvednout <b>do 30. listopadu</b> (pondělí – čtvrtek od 9:00 do 18:00 hod.).</li>
+            <li>Odměnu je možné vyzvednout <b>do 15. prosince 2026</b> (pondělí – čtvrtek od 9:00 do 18:00 hod.).</li>
             <li>Vaše výsledky byly uloženy pro organizátory do Google Tabulky.</li>
           </ul>
         </div>
@@ -1211,6 +1222,13 @@
     const ADMIN_PASSWORD = "Fantoska30@";
     let isAdmin = sessionStorage.getItem("fantazie30_admin") === "true";
 
+    // KONEC HRY: hra běží do 15. 12. 2026 včetně (konec dne, čas Praha).
+    // Do té doby jsou všechna stanoviště volně k otevření z mapy i ze seznamu (bez skenování QR kódu).
+    const GAME_END = new Date("2026-12-15T23:59:59+01:00");
+    function isGameOpen() {
+      return new Date() <= GAME_END;
+    }
+
     // Výchozí URL skriptu pro Google Tabulku (lze upravit přímo zde nebo v nastavení aplikace)
     const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbxPIqjDt_UQHXCfQ2cLb08WSjU-C9Z62OGH0WlQTN30IDu0jMx_OQai4FRM9l3O7XKFAg/exec";
     let cloudApiUrl = localStorage.getItem(STORAGE_CLOUD_URL_KEY) || DEFAULT_CLOUD_API_URL;
@@ -1270,6 +1288,7 @@
       updateStats();
       setCloudIconState(cloudApiUrl ? "synced" : "offline");
       updateAdminUI();
+      updateGameEndBanner();
 
       if (!activeTeamId || !gameState.teamName) {
         openAuthModal('register');
@@ -1286,6 +1305,10 @@
           setTimeout(() => {
             if (activeTeamId && gameState.teamName) {
               sessionStorage.removeItem("fantazie30_pending_station");
+              if (!isGameOpen() && !isAdmin) {
+                showToast("Hra skončila 15. 12. 2026. Děkujeme, že jste hráli!");
+                return;
+              }
               openStationModal(targetId);
             }
           }, 450);
@@ -2872,10 +2895,24 @@
 
     // OVLÁDÁNÍ KLIKNUTÍ NA STANOVIŠTĚ (MAPA & SEZNAM)
     function handleStationClick(stId) {
-      if (isAdmin || gameState.visited[stId]?.solved) {
+      if (isAdmin || isGameOpen() || gameState.visited[stId]?.solved) {
         openStationModal(stId);
+      } else if (!isGameOpen()) {
+        showToast("Hra skončila 15. 12. 2026. Děkujeme, že jste hráli!");
       } else {
         openStationLockedModal(stId);
+      }
+    }
+
+    function updateGameEndBanner() {
+      if (isGameOpen()) return;
+      const text = document.getElementById('game-extension-text');
+      const banner = document.getElementById('game-extension-banner');
+      if (banner) {
+        banner.querySelector('p').innerHTML = '<i class="fa-solid fa-flag-checkered text-brand-red"></i> Hra skončila 15. 12. 2026';
+      }
+      if (text) {
+        text.textContent = "Děkujeme všem týmům, že s námi oslavili 30 let Fantázie!";
       }
     }
 
